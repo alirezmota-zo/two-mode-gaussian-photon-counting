@@ -1,0 +1,420 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{lmodern,amsmath,amsthm,amssymb,xcolor,hyperref}
+\definecolor{linkblue}{RGB}{20,92,146}
+\hypersetup{colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue}
+\setlength{\emergencystretch}{1.5em}\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\EN}{\mathcal E}
+\title{What local photon counting reveals about two-mode Gaussian entanglement\\[4pt]
+\large Identifiability, minimal resources and sharp adaptive rates}
+\author{Ali Reza Motavalli\thanks{Independent researcher}}
+\date{24 December 2026}
+% Cache-compatible scaled math shapes: use installed 10pt LM fonts at each size.
+\makeatletter
+\input{ot1lmr.fd}
+\DeclareFontShape{OT1}{lmr}{m}{n}{<->rm-lmr10}{}
+\DeclareFontShape{OT1}{lmr}{bx}{n}{<->rm-lmbx10}{}
+\input{omslmsy.fd}
+\DeclareFontShape{OMS}{lmsy}{m}{n}{<->lmsy10}{}
+\input{omllmm.fd}
+\DeclareFontShape{OML}{lmm}{m}{it}{<->lmmi10}{}
+\makeatother
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize the information about two-mode centered Gaussian entanglement available from local binary photon detection. Three fixed pure centered probes at each site recover the local symplectic invariants and the covariance modulo local parity; the global entanglement modulus is sharply of order the square root of probability error. A continuous Lorentz transformation proves that two fixed pure probes on one site can fail to distinguish entangled from separable states even with arbitrary measurements on the other site. Two passive attenuation levels at one site and three pure probes at the other suffice for stable entanglement recovery. Without squeezing, even complete mode-resolved joint photon-number statistics can be identical for strictly physical states on opposite sides of the PPT boundary. For fixed calibrated detectors, the continuously adaptive minimax absolute risk for source log-negativity is of order $N^{-3/10}$ if at least one mode has neither upstream loss nor dark counts, and $N^{-1/4}$ otherwise; post-squeezing inefficiency need not destroy the former exponent. Even with continuous adaptivity, full covariance recovery modulo parity remains of order $N^{-1/4}$ at fixed calibration. Fixed menus attain $N^{-1/4}$, and a certified convex reconstruction with local refinement is tested on fresh synthetic holdouts. We distinguish analytic proof, native Lean verification and computational validation throughout.
+\end{abstract}
+
+
+\noindent\textbf{Four questions.} The results concern a narrowly defined measurement model, not unrestricted quantum tomography. (1) How many centered local binary settings are sufficient? (2) Can squeezing be avoided by one or both sites? (3) How quickly can finite data quantify entanglement, and does adaptation help? (4) Is a physical reconstruction computationally feasible? The answers are summarized below; $N$ denotes independent copies and the target is source log-negativity unless explicitly stated otherwise.
+
+\smallskip
+\begin{center}
+\small
+\begin{tabular}{p{.35\linewidth}p{.56\linewidth}}
+\hline
+Measurement resources & Information or rate \\
+\hline
+Two fixed pure settings on one mode & Even arbitrary measurements on the other mode can fail to detect entanglement.\\
+Two passive levels on Alice, three pure settings on Bob & Exact entanglement; sharp global $1/2$-Hölder modulus.\\
+Three pure settings on each mode & Full covariance modulo parity; sharp global $1/2$-Hölder entanglement modulus.\\
+Complete local number distributions, no squeezing & Opposite-PPT states may be indistinguishable.\\
+Fixed finite centered menu & Lower $N^{-1/4}$ at ideal calibration; matching upper for the stated triple under known calibration.\\
+Continuous adaptive probes; one site lossless upstream and dark-count-free & Sharp $N^{-3/10}$ at fixed detector calibration.\\
+Continuous adaptive probes; neither site ideal upstream/dark counts & Sharp $N^{-1/4}$ at fixed calibration.\\
+Full parity-quotient covariance & Sharp $N^{-1/4}$ under continuous adaptivity at fixed calibration.\\
+Physical convex reconstruction & Polynomial bit-time existence in the stated symmetric-loss model; tested separately from adaptive estimator.\\
+\hline
+\end{tabular}
+\end{center}
+\noindent\textbf{Assumptions and limitations.} Centered exactly Gaussian states, trace cap $E>4$, independent copies, local binary detection; detector parameters and ordering must be known exactly for the calibrated theorem. The six-setting passive protocol changes detector efficiency between its two Alice settings; the adaptive rate theorem instead fixes each efficiency. The source and received entanglement are distinct. Displaced effects and collective measurements are not covered. The numerical examples are synthetic, not experimental demonstrations of superiority. Formalized covariance algebra and statistical models do not include the external Fock-space Born and PPT dictionaries; details are in the verification section.
+
+
+\noindent\textbf{Reading guide.} Sections 2--3 explain how the determinant data recover entanglement and why the square-root loss is unavoidable. Section 4 gives the first obstruction and Section 5 derives the fixed-menu statistical rate. Section 6 treats efficient reconstruction. Sections~\ref{sec:one-sided}--\ref{sec:pnr} sharpen the resource theory, including an exact worked example. Section~\ref{sec:calibration} then combines a rare-click adaptive estimator and matching hard pairs to establish the calibration-dependent phase boundary. Experiments and verification limitations follow in Sections~\ref{sec:numerical}--\ref{sec:prior}.
+
+\section{Measurement model and statements}
+Local binary detection trades complete quadrature information for comparatively simple detection outcomes. The central issue is not whether a covariance can be reconstructed by general tomography, but what entanglement information survives when the local Gaussian measurement effects are centered and binary. The proofs use Gaussian covariance algebra and finite-sample statistics. The immediate predecessor \cite{MotavalliPhoton} already establishes exact recovery of local photon-count information up to site-parity signs from a different triple, and shows two probes do not identify a pure one-mode covariance. That result is not a quantitative stability or two-mode separability minimality theorem. Here we separate exact information from stable, finite-sample estimation of the entanglement functional.
+Let $\Omega=J\oplus J$, $J=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$. We use vacuum covariance $I$, and write $V=\begin{pmatrix}A&C\\C^T&B\end{pmatrix}$ with real symmetric $V$ and $V+i\Omega\succeq0$. First moments are zero. Physicality implies $V\succ0$; strict physicality means $V+i\Omega\succ0$. Let $\mathcal V_E$ denote the set of physical covariance matrices with $\tr V\le E$, where $E>4$.
+Let $D,F$ be positive definite real symmetric one-mode probe covariances with determinants at least one. Each centered Gaussian density operator $\rho_D$ defines a binary measurement $\{\rho_D,I-\rho_D\}$; for a pure probe ($\det D=1$) this is a squeezed-vacuum projection realized by local inverse squeezing and ideal vacuum detection. The first-outcome probabilities are
+\[
+ p_D^A=2/\sqrt{\det(A+D)},\quad
+ p_F^B=2/\sqrt{\det(B+F)},\quad
+ p_{DF}=4/\sqrt{\det(V+D\oplus F)}.
+\]
+These follow from the centered Gaussian state overlap identity $\tr(\rho_1\rho_2)=2^n/\sqrt{\det(V_1+V_2)}$ for $n$ modes \cite{Banchi,Weedbrook}; the other three binary probabilities for a pair of settings are obtained by subtraction from the marginals and one. We use no-click as shorthand for the first binary outcome, including mixed overlap effects. In particular these are not full photon-count distributions.
+
+Define the logarithmic negativity in natural logarithm units by
+\[
+ \EN(V)=\max(0,-\log\widetilde\nu_-),\quad
+ \widetilde\nu_-^2=\frac{\widetilde\Delta-\sqrt{\widetilde\Delta^2-4\det V}}{2},\quad
+ \widetilde\Delta=\det A+\det B-2\det C.
+\]
+Here $\widetilde\nu_-$ is the smaller symplectic eigenvalue of the partial transpose; we use the standard two-mode PPT criterion and Gaussian symplectic spectral formula \cite{Simon,Adesso,VidalWerner}. Only $\widetilde\nu_-$ can fall below one since $\widetilde\nu_-\widetilde\nu_+=\sqrt{\det V}\ge1$; the condition $\widetilde\nu_-<1$ exactly characterizes entanglement.
+
+\begin{theorem}[Three settings and sharp noise]
+Fix $E>4$. Let $Z=\mathrm{diag}(1,-1)$, $X=\begin{pmatrix}0&1\\1&0\end{pmatrix}$. On both sites choose the fixed probes
+\[
+ D_0=I,\quad D_1=\operatorname{diag}(13/5,5/13),\quad
+ D_2=(97I+72X)/65.
+\]
+The vacuum anchor $D_0=I$ leaves only two active squeezing settings per mode, unlike the equal-squeezing triple of \cite{MotavalliPhoton}. Let $\mathcal P(V)$ be the vector of six marginals and nine joint probabilities. There is $K_E<\infty$ such that
+\[
+ \abs{\EN(V)-\EN(W)}
+ \le K_E\norm{\mathcal P(V)-\mathcal P(W)}_\infty^{1/2}
+ \qquad(V,W\in\mathcal V_E).
+\]
+For every $\gamma>1/2$ no finite constant can replace $K_E$ with exponent $\gamma$. The data also determine $(\det A,\det B,\det C,\det V)$ by a Lipschitz map on their image.
+\end{theorem}
+
+\begin{theorem}[Minimality, including detection]
+For any two or fewer fixed pure centered one-mode Gaussian probes on each mode, and any $E>4$, there are strictly physical $V,W\in\mathcal V_E$ with identical complete binary distributions for all the setting pairs, such that $V$ is separable and $W$ is entangled. Thus the common setting budget of three is minimal for universal detection and quantification in this model. The stronger one-sided theorem in Section~\ref{sec:one-sided} removes the restriction on the other site for two fixed pure probes.
+\end{theorem}
+
+
+\begin{theorem}[Sharp finite-sample rates]
+Let $E>4$ and measure independent centered two-mode Gaussian states under the binary overlap probability model. Under known upstream pure loss $V\mapsto\eta V+(1-\eta)I_4$ ($0<\eta\le1$) before the probes, the cyclic protocol over $\{D_0,D_1,D_2\}^2$ admits an estimator of the source $\EN(V)$ with supremum expected absolute error at most $C_{E,\eta}N^{-1/4}$ for every integer $N\ge1$. For $\eta=1$, every adaptive policy and estimator restricted to any fixed finite centered probe menu $\mathcal M$ have worst-case expected absolute error at least $c_{E,\mathcal M}N^{-1/4}$. For $0<\eta<1$, every adaptive policy selecting arbitrary centered physical one-mode Gaussian-state overlap effects, without a squeezing bound, and every estimator have worst-case expected absolute error at least $c_{E,\eta}N^{-1/4}$. The constants are positive and independent of $N$ and policy. Both lower bounds hold for randomized as well as deterministic policies and estimators. At $\eta=1$ the matching upper bound applies to menus containing the specified triple; the continuously adaptive calibrated theorem in Section~\ref{sec:calibration} treats a different, fixed-efficiency detector model.
+\end{theorem}
+The rate concerns individual-copy local binary outcomes and expected absolute log-negativity error. No claim of a general limitation on arbitrary quantum measurements, photon-number resolution, or displacement is made.
+
+\begin{theorem}[Efficient reconstruction modulo local parity]
+For fixed rational $E>4$ and $0<\eta\le1$, the nine-setting experiment of Theorem 1.3 admits a physical estimator from its fifteen count frequencies, with postprocessing bit complexity polynomial in $\log N$. Both expected absolute logarithmic-negativity error and expected covariance Frobenius distance modulo $C\mapsto-C$ are $O_{E,\eta}(N^{-1/4})$. The latter has a matching worst-case lower bound even under arbitrary continuously adaptive centered probes in the symmetric-loss model (including no loss), and at each fixed source state with $C\ne0$ its risk is $O_{V,E,\eta}(N^{-1/2})$. For logarithmic negativity the same pointwise upper rate holds whenever the two partially transposed symplectic eigenvalues are not both one.
+\end{theorem}
+
+\section{Exact inversion and uniform stability}
+Temporarily work with determinant data
+$m_j=\det(A+D_j)$, $n_k=\det(B+D_k)$, $r_{jk}=\det(V+D_j\oplus D_k)$.
+On $\mathcal V_E$, all determinants are bounded above and bounded away from zero: $D_j\succeq(5/13)I$ and $0\prec V\preceq E I$. Thus the transformations between determinant data and probabilities are uniformly Lipschitz in both directions, by the mean value theorem on compact positive intervals.
+
+Write $A=aI+xZ+yX$, $k=32/65$, $l=72/65$, $u=k/l=4/9$. Then $m_0=(a+1)^2-x^2-y^2$ and
+\[
+ m_1-m_0=2ka-2lx,\qquad m_2-m_0=2ka-2ly.
+\]
+With $d=(m_1-m_0)/(2l)$ and $e=(m_2-m_0)/(2l)$, $x=ua-d$ and $y=ua-e$. Comparing two states,
+\[
+ \Delta m_0=\Delta a\,[a+a'+2-u(x+x'+y+y')] +\Delta d(x+x')+\Delta e(y+y').
+\]
+Because $|x|,|y|\le a$, the bracket is at least $2+(a+a')/9$. If $\epsilon$ bounds each $|\Delta m_j|$, then $|\Delta d|,|\Delta e|\le65\epsilon/72$, whence $|\Delta a|\le65\epsilon/4$ and $|\Delta x|,|\Delta y|\le65\epsilon/8$. This recovers each marginal block Lipschitzly even at singular limits; the same argument works for $B$.
+
+Let $H_j=\adj(A+D_j)$, $K_k=\adj(B+D_k)$ and $f_{jk}=m_jn_k-r_{jk}$. Block determinant expansion gives, without any invertibility restriction,
+\[
+ f_{jk}=\tr(H_j C K_k C^T)-\det(C)^2.
+\]
+Set $L=\begin{pmatrix}13&0\\4&7\end{pmatrix}$ and $C'=L^{-1}CL^{-T}$, where the prime denotes congruence coordinates in this paragraph only. Put $\widehat H_j=L^TH_jL$, $\widehat K_k=L^TK_kL$, and $Q(R,S)=\tr(R C' S (C')^T)$. Then $f_{jk}=Q(\widehat H_j,\widehat K_k)-\det(C)^2$.
+The two transformed differences on each side are traceless and have coefficient matrix in the ordered basis $(Z,X)$ equal to
+\[
+ U=\begin{pmatrix}-392/5&224/5\\-1568/65&-5656/65\end{pmatrix},\quad\det U=197568/25.
+\]
+Consequently the double differences $g_{jk}=f_{jk}-f_{j0}-f_{0k}+f_{00}$ for $1\le j,k\le2$ satisfy $G=U Q_{\rm tr} U^T$, where $Q_{\rm tr}$ is the matrix of $Q$ restricted to $(Z,X)$. Invert the fixed matrix $U$.
+
+For any real matrix $C'=\begin{pmatrix}\alpha_0+\beta_0&-\alpha_1+\beta_1\\\alpha_1+\beta_1&\alpha_0-\beta_0\end{pmatrix}$, the complex numbers $\alpha=\alpha_0+i\alpha_1$, $\beta=\beta_0+i\beta_1$ satisfy
+\[
+ \alpha^2=\tfrac14[Q(Z,Z)+Q(X,X)+i(Q(X,Z)-Q(Z,X))],
+\]
+\[
+ \beta^2=\tfrac14[Q(Z,Z)-Q(X,X)+i(Q(X,Z)+Q(Z,X))].
+\]
+Thus $\det C'=|\alpha^2|-|\beta^2|$, $Q(I,I)=2(|\alpha^2|+|\beta^2|)$. The modulus map on $\mathbb C$ is globally Lipschitz, including zero. Since $\det L=91$, this recovers $\det C=91^2\det C'$ without any branch choice.
+
+Next invert single differences $f_{j0}-f_{00}$ and $f_{0k}-f_{00}$ by $U^{-1}$ to recover $Q(Z,\widehat K_0),Q(X,\widehat K_0)$ and $Q(\widehat H_0,Z),Q(\widehat H_0,X)$. Write $\widehat K_0=b_0 I+b_1 Z+b_2 X$. Since $B\succeq0$, $K_0=\adj B+I\succeq I$, so $b_0\ge\tr(L^TL)/2=117$. Thus
+\[
+ Q(Z,I)=[Q(Z,\widehat K_0)-b_1Q(Z,Z)-b_2Q(Z,X)]/b_0,
+\]
+with the three analogous expressions. These divisions are uniformly safe. The nine bilinear values $Q(I,I),Q(I,Z),\ldots,Q(X,X)$ are now determined. Let $P=L^TL$, $H=L^T\adj(A)L$, $K=L^T\adj(B)L$. Then
+\[
+ \det V=\det A\det B-f_{00}+Q(H,P)+Q(P,K)+Q(P,P).
+\]
+Subtract the expansion for $\det V$ from that for $r_{00}=\det(V+I_4)$; the $\det C^2$ term cancels. Every operation in the chain is a fixed linear combination, a product of uniformly bounded quantities, a modulus, or division by a positive quantity bounded away from zero. Therefore every recovered invariant is uniformly Lipschitz between valid data, with constants depending only on $E$.
+
+\section{Square-root noise is sharp}
+Write $d=\widetilde\Delta$, $v=\det V$. The discriminant $d^2-4v$ is nonnegative, and $|\sqrt{x}-\sqrt{y}|\le\sqrt{|x-y|}$ for $x,y\ge0$. Since $d,v$ are uniformly bounded and Lipschitz in the data, the smaller squared symplectic eigenvalue is uniformly $1/2$-Hölder, using $\norm{\mathcal P(V)-\mathcal P(W)}_\infty\le1$.
+
+To justify the log step uniformly, for any real $x,y$, positive semidefiniteness of $V+i\Omega$ yields
+$(x^T\Omega y)^2\le (x^TVx)(y^TVy)$ upon restricting the quadratic form to $x+i t y$. Choose $y=-\Omega x$, so $x^T\Omega y=\norm{x}^2$ and $\norm{y}=\norm{x}$. The energy bound implies $y^TVy\le E\norm{x}^2$; hence $V\succeq I/E$. Partial transposition is an orthogonal congruence, so the same lower bound holds for $\widetilde V$. Its symplectic eigenvalues are the singular values (in pairs) of $\widetilde V^{1/2}\Omega\widetilde V^{1/2}$; its smallest singular value is at least $1/E$. Thus the scalar function $z\mapsto\max(0,-\frac12\log z)$ is Lipschitz on $[E^{-2},\infty)$. Combining with the square-root bound proves the asserted estimate.
+
+For the obstruction let $t>0$, $a=\sqrt{1+t^2}$ and
+\[
+ V_t=\begin{pmatrix}aI&tZ\\tZ&aI\end{pmatrix},\quad W_t=aI_4.
+\]
+The first is a pure two-mode squeezed covariance, the second a product thermal covariance. Explicitly $V_t=S S^T$ with $S=\begin{pmatrix}cI&eZ\\eZ&cI\end{pmatrix}$, $c=\sqrt{(a+1)/2}$, $e=\sqrt{(a-1)/2}$, $c^2-e^2=1$, $2ce=t$, so $S$ is symplectic. The trace $4a$ is below $E$ for small $t$. Their marginal probabilities coincide. The block determinant formula shows each joint determinant difference is a polynomial of order $O(t^2)$, because the quadratic trace term is proportional to $t^2$ and $\det(C)^2=t^4$. The joint probabilities therefore differ by $O(t^2)$. Partial transposition gives $\widetilde\nu_-(V_t)=a-t=(a+t)^{-1}$, and $\EN(W_t)=0$. Hence the gap is $\log(a+t)$, at least $t/3$ for $0<t\le1$ (use $\log z\ge1-1/z$). A uniform exponent $\gamma>1/2$ would imply $t/3\le K O(t^{2\gamma})$, which is impossible as $t\downarrow0$. This is a deterministic statement about probability perturbations; it does not assert an information-theoretic sampling rate.
+
+\section{A rank certificate at the separability boundary}
+Normalize any pair of distinct pure probes at each site by a local symplectic congruence to $I,\operatorname{diag}(s,s^{-1})$ and $I,\operatorname{diag}(t,t^{-1})$ with $s,t>1$. Indeed normalize the first positive determinant-one matrix by its inverse square root (determinant one), then diagonalize the second by a proper orthogonal rotation. In dimension two determinant one is equivalent to symplecticity. Determinants of probes plus covariances are invariant under the joint congruence, as are $\widetilde\Delta$ and $\det V$.
+Let $F$ consist of the two marginal determinants on each site and four joint determinants in lexicographic setting order. Let $G=(F,\widetilde\Delta,\det V)$, a polynomial map on ten real symmetric entries of $V$, of dimension ten.
+
+Use the coordinates $v=(V_{00},V_{11},V_{22},V_{33},V_{01},V_{02},V_{03},V_{12},V_{13},V_{23})$. At
+\[
+ v_*= (4,2,10,5,2,0,-2,-2,-2,5),
+\]
+the Jacobian has nonzero determinant for all $s,t>1$. More explicitly, with $u=s-1,w=t-1$,
+\[
+ s^3t^3\det DG(v_*)=u^3w^3\sum_{i,j=0}^3 a_{ij}u^i w^j,
+\]
+where
+\[
+(a_{ij})=\begin{pmatrix}
+724598784&1031159808&474808320&70189056\\
+1068318720&1335140352&532611072&66060288\\
+522805248&565899264&189923328&18837504\\
+84897792&78059520&21159936&1677312
+\end{pmatrix}.
+\]
+The certificate is exactly computable from cofactors: the derivative of a determinant in a diagonal coordinate is its cofactor; in an off-diagonal symmetric coordinate it is the sum of the two transposed cofactors. The last rows are the gradient of $\widetilde\Delta$ and of $\det V$. Multiplying the ten rows by $(1,s,1,t,1,t,s,st,1,1)$ clears all denominators. The determinant above is the expansion of that polynomial matrix, which is independently recoverable by bivariate interpolation of degree at most six in each variable, since exactly three rows are Laurent-affine in each squeezing parameter. All sixteen coefficients are positive. The exact symbolic and independent interpolation programs agree on every coefficient.
+
+The witness is physical and at the PPT boundary: it is obtained from $A=2I,B=5I,C=2Z$ by the local upper shear of strength one on both sides. For these standard form blocks $\widetilde\nu_-=1$, $\widetilde\nu_+=6$. The physical invariants are $\Delta=21$, $\det V=36$, so the smaller physical squared symplectic eigenvalue exceeds one (the characteristic polynomial is positive at one and has root sum 21). Thus physicality is strict.
+
+For arbitrary original probe pairs and an arbitrarily small energy excess $E-4>0$, it is important that whitening need not preserve the trace bound. We instead use the physical boundary curve
+\[
+ A(\lambda)=(1+\lambda^2)I,\quad
+ B(\lambda)=(1+4\lambda^2)I,\quad C(\lambda)=2\lambda^2 Z.
+\]
+For $\lambda>0$ it is strictly physical and on the PPT boundary. Indeed the partial transpose has two ordinary scalar mode blocks with eigenvalues $1$ and $1+5\lambda^2$; the physical squared symplectic eigenvalues have sum $2+10\lambda^2+9\lambda^4$ and product $(1+5\lambda^2)^2$, so the characteristic polynomial at one is $16\lambda^4>0$ and the root sum exceeds two.
+
+If the whitening matrices are $G_A,G_B$, we construct polynomial paths of determinant-one matrices in the original coordinates from identity at $\lambda=0$ to $G_A^{-1}S_*,G_B^{-1}S_*$ at $\lambda=1$ (with $S_*$ the upper shear). Indeed, writing $U(x)=\left(\begin{smallmatrix}1&x\\0&1\end{smallmatrix}\right)$ and $L(x)=\left(\begin{smallmatrix}1&0\\x&1\end{smallmatrix}\right)$, every determinant-one matrix $M=\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)$ with $a\ne0$ has the exact factorization
+\[
+ M=L(c/a)\,U(a-1)\,L(1)\,U(1/a-1)\,L(-a)\,U(b/a).
+\]
+For $a=0$, the $(1,1)$ entry of $U(1)M$ is $c\ne0$, so an additional $U(-1)$ factor gives the required product. Multiplying each shear parameter by $\lambda$ produces a polynomial path, always of determinant one. Apply these paths to the standard boundary curve. At $\lambda=0$ the original covariance is $I_4$ and its trace is four. For positive $\lambda$ it remains strictly physical on the PPT boundary; at $\lambda=1$ the normalized covariance equals the rank witness. Along this normalized polynomial curve the Jacobian determinant of the polynomial map $G$ is a polynomial in $\lambda$, nonzero at one. It therefore has only finitely many roots. Select a sufficiently small positive $\lambda$ for which the determinant is nonzero and original trace is strictly below $E$.
+
+At this full-rank boundary point, the real inverse function theorem in ten coordinates gives an open neighborhood in the $G$ outputs. Keeping the first nine outputs fixed and varying $\det V$ slightly above and below its boundary value $\widetilde\Delta-1$ produces exact physical covariances within the same trace cap with identical binary probabilities. For a perturbation $\delta$ of the determinant from its boundary value, $(\widetilde\nu_-^2-1)(\widetilde\nu_+^2-1)=\delta$. At the base point the other PPT eigenvalue exceeds one and the fixed $\widetilde\Delta>2$. For $\delta<0$ the smaller root is strictly below one; for $\delta>0$ both roots are above one, since their sum exceeds two. This gives a strict crossing, not merely a change of entanglement on the entangled side. The two nearby covariances therefore have opposite PPT status, as required. Identical probes can only decrease information, or be extended to a distinct two-setting design. This proves the claimed obstruction.
+
+
+\section{Statistical sharpness and calibrated source loss}
+\paragraph{A finite-shot estimator.}
+Fix $E>4$, and let $p(V)\in\mathbb R^{15}$ denote the six marginal and nine joint no-click probabilities from the three fixed probes on each mode. Theorem 1.1 gives a global modulus on $\mathcal V_E$, and Section 3 gives $0\le\EN(V)\le\log E$. If $C_E$ is a valid global Hölder constant, define for arbitrary data $y\in\mathbb R^{15}$
+\[
+ \widehat F_E(y)=\inf_{V\in\mathcal V_E}\{\EN(V)+C_E\sqrt{\|y-p(V)\|_\infty}\}.
+\]
+The physical domain is nonempty since it contains $I_4$. The square root of the sup metric obeys the triangle inequality. Substituting the true state gives an upper bound, and applying the Hölder inequality inside the infimum gives the reverse bound. Thus $|\widehat F_E(y)-\EN(V)|\le C_E\sqrt{\|y-p(V)\|_\infty}$, even for unphysical data. The estimator is continuous by the same metric argument; no efficient numerical optimization is asserted.
+For $N\ge9$, take $m=\lfloor N/9\rfloor$ independent copies for each pair of settings. Each joint no-click frequency uses its corresponding setting and each marginal uses one fixed partner setting. Their coordinate mean-square errors are at most $1/(4m)$; correlations between coordinates are permitted. Two applications of Cauchy--Schwarz yield
+\[
+ \mathbb E|\widehat F_E(\hat p)-\EN(V)|
+ \le C_E\Big(\sum_{i=1}^{15}\mathbb E|\hat p_i-p_i(V)|^2\Big)^{1/4}
+ \le C_E(15/(4m))^{1/4}.
+\]
+Use the bounded zero estimator for $N<9$.
+\paragraph{Sharp adaptive lower bound for the fixed three-probe menu.}
+For $r>1$, choose $2(r+r^{-1})<E$ and $r<13/5$. Apply the local symplectic squeeze $S=\operatorname{diag}(\sqrt r,1/\sqrt r)$ to both modes of the preceding pair of covariances, obtaining $V_{r,t}$ and $W_{r,t}$. They have common marginal $a\operatorname{diag}(r,r^{-1})$, remain physical at sufficiently small $t$, and have log-negativity gap $\log(a+t)\ge t/3$. The three baseline marginal determinants are strictly above four (the probe covariance never equals the baseline pure covariance), so all four product binary probabilities stay strictly positive on a compact small interval. The marginal probabilities of the two states coincide and each joint determinant difference is exactly $t^2$ times a bounded continuous coefficient. Thus the four binary probabilities differ by $O(t^2)$ at every setting pair, and the one-shot chi-square divergence is bounded by $Jt^4$ with $J$ independent of the setting choice.
+The affinity of finite distributions $P,Q$ is $A(P,Q)=\sum_i\sqrt{P_iQ_i}$. Since $(\sqrt p-\sqrt q)^2\le(p-q)^2/q$, the one-shot affinity is at least $1-Jt^4/2$. In an adaptively chosen experiment the same inequality holds conditionally on every common history. Multiplying the conditional affinity bounds inductively gives transcript affinity at least $(1-Jt^4/2)^N$. For $\operatorname{TV}(P,Q)=\tfrac12\sum_i|P_i-Q_i|$, Cauchy--Schwarz gives $\operatorname{TV}^2\le2(1-A)\le JNt^4$. Choose $t=cN^{-1/4}$ with $c>0$ small enough for physicality, positivity, the trace cap and $Jc^4\le1/4$. The two-point absolute-loss estimate gives sum of risks at least $(t/3)(1-\operatorname{TV})\ge t/6$, hence worst risk at least $t/12$. The witness pair is independent of the choice of adaptive policy, so averaging over an independent shared random seed extends the bound to randomized policies as well. Combined with the estimator, the minimax risk for this fixed menu is $\Theta_E(N^{-1/4})$. In fact for any fixed finite collection of centered Gaussian-state overlap effects, choose $r$ from an open interval with $2(r+r^{-1})<E$ and excluding every probe's first diagonal entry. This exclusion ensures that at $t=0$ no probe matches the pure baseline covariance. To see it, write a probe $D=\left(\begin{smallmatrix}x&z\\z&y\end{smallmatrix}\right)$ with $x,y>0$ and $xy-z^2\ge1$. Then
+\[
+ \det(\operatorname{diag}(r,r^{-1})+D)=1+xy-z^2+ry+x/r>4,
+\]
+since $ry+x/r\ge2$, with equality only when $x=r,y=r^{-1},z=0$. The determinant cannot decrease as $a=\sqrt{1+t^2}$ increases. Taking the minimum positive no-click gap over the finite menu and invoking the same relative determinant argument below gives a lower bound for all adaptive allocations over that menu (the constant depends on the menu). A matching upper bound holds whenever the menu includes our three probes; a deficient menu need not permit consistent estimation. This does not settle continuously adaptive noiseless probes.
+\paragraph{Known loss before probes.}
+Let $0<\eta<1$ be the known transmissivity, and let $V\mapsto\eta V+(1-\eta)I_4$ act before measurement. The estimand here is the \emph{source} log-negativity. For the same source witness, the received common marginal is $\operatorname{diag}(\alpha,\beta)$ with $\alpha=\eta ar+1-\eta$, $\beta=\eta a/r+1-\eta$, and the received cross block is $\operatorname{diag}(g,-h)$ where $g=\eta tr$, $h=\eta t/r$. A general centered probe has nonnegative diagonal and determinant at least one. Adding any such probe $D$ to the marginal gives determinant at least $(1+\sqrt{\alpha\beta})^2$, by expanding the determinant and applying AM--GM. Since $\alpha\beta\ge 1+\eta(1-\eta)(r+r^{-1}-2)>1$, each marginal no-click probability $p,q$ lies in $(0,1-d]$ for fixed $d>0$ independent of the squeezing.
+Write the two shifted local blocks as $M=\left(\begin{smallmatrix}a_1&z\\z&b_1\end{smallmatrix}\right)$ and $N=\left(\begin{smallmatrix}c_1&w\\w&d_1\end{smallmatrix}\right)$. Their determinants $m,n$ satisfy $m\ge\alpha b_1,\beta a_1$ and $n\ge\alpha d_1,\beta c_1$. Since $0\le g\le t\alpha$, $0\le h\le t\beta$, the normalized determinant difference obeys
+\[
+ \left|\frac{\det(V_{\eta,r,t}+D\oplus F)}{mn}-1\right|\le4t^2+t^4.
+\]
+Indeed the quadratic terms $b_1d_1g^2,a_1c_1h^2$ are each at most $t^2mn$; the absolute mixed term is at most their sum by the positive-block determinant inequalities and AM--GM; the quartic term is at most $t^4mn$. For $t\le1/4$, the inverse-square-root difference from one of this determinant ratio is bounded by $20t^2$. Thus the joint no-click probability is $pq(1+\delta)$ with $|\delta|\le20t^2$ uniformly over arbitrarily squeezed probes. The product state has probabilities $pq,p(1-q),(1-p)q,(1-p)(1-q)$ and the correlated state adds alternating $\pm pq\delta$. Exactly,
+\[
+ \chi^2=\frac{pq\delta^2}{(1-p)(1-q)}\le400t^4/d^2.
+\]
+The tiny-$t$ probabilities are nonnegative, and the finite-history affinity argument above now holds for arbitrary history-dependent centered physical probes, without a squeezing cap. It gives an $\Omega_{E,\eta}(N^{-1/4})$ lower bound for the source log-negativity. It does not establish that the received state is entangled near the witness, nor that the lower bound survives unrestricted displacement or homodyne. The mixed centered probes here are Gaussian density operators used as binary effects; they are not the normalized no-click effect of a variable-efficiency detector after squeezing.
+
+For the matching upper bound, valid for all $0<\eta\le1$, recover the received local blocks and the quadratic cross-block data from the same three fixed probes. Subtract $(1-\eta)I_2$ from each local block and divide by $\eta$; the cross block scales by $\eta^{-1}$. All quadratic cross-block data and their determinant expressions then recover the source invariants, with finite Lipschitz constants for fixed $E,\eta$. More explicitly, the determinant is obtained by evaluating the recovered bilinear quadratic form on the shifted local adjugates, and the overall determinant scales with $\eta^{-4}$. This gives a source probability Hölder modulus $1/2$, uniformly on the energy ball. Applying the preceding infimum estimator with received probabilities and source log-negativity gives the same coordinate-MSE risk estimate. Hence the mathematical rate is $\Theta_{E,\eta}(N^{-1/4})$. The finite history model is the same one used for the lower bound: at each step the history appends the four-outcome joint binary observation. With $m=\lfloor N/9\rfloor$, use $9m$ cyclically allocated observations and ignore the remaining ones, whose conditional probabilities sum to one. The aggregate risk therefore equals the risk on the prefix. For $N\ge9$, $N\le18m$, and for $1\le N<9$ the zero estimator has error at most $\log E$. The resulting rate is valid for all positive $N$. For either lower-bound setting a random seed can index deterministic policies and estimators; the witness pair is independent of the seed, so the two-point risk-sum inequality averages over the seed without loss. The formal theorem covers finite random seeds; general measurable seeds follow by integration of the pointwise inequality.
+
+\section{Tractable physical reconstruction and the parity quotient}
+Let $c=\operatorname{vec}(C)$ be row-major vectorization, $G=cc^T$, $p_\eta(V)=\mathcal P(\eta V+(1-\eta)I_4)$ and $P=\operatorname{diag}(-I_2,I_2)$. The quotient metric is $d_\pm(V,W)=\min(\norm{V-W}_F,\norm{V-PWP}_F)$.
+
+\paragraph{Lifted coordinates.}
+For $C'=\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)$ in Section 2's congruence coordinates, abbreviate $Q(U,V)$ by $Q_{UV}$. All four squared entries are obtained by the four Hadamard combinations of $(Q_{II},Q_{ZI},Q_{IZ},Q_{ZZ})$ divided by four:
+\[
+ \begin{pmatrix}a^2\\b^2\\c^2\\d^2\end{pmatrix}
+ =\frac14\begin{pmatrix}1&1&1&1\\1&1&-1&-1\\1&-1&1&-1\\1&-1&-1&1\end{pmatrix}
+ \begin{pmatrix}Q_{II}\\Q_{ZI}\\Q_{IZ}\\Q_{ZZ}\end{pmatrix}.
+\]
+The remaining products are $ab,cd=(Q_{IX}\pm Q_{ZX})/4$, $ac,bd=(Q_{XI}\pm Q_{XZ})/4$, and $ad,bc=Q_{XX}/4\pm\det C'/2$. These ten coordinates recover the full rank-one Gram matrix; transforming back applies the congruence $(L\otimes L)G'(L\otimes L)^T$, and removal of known loss divides by $\eta^2$.
+
+For arbitrary empirical data $y\in\mathbb R^{15}$, first clip marginal and joint probabilities to $[2/(E+13/5),1]$ and $[4/(E+13/5)^2,1]$. In the single-mode reconstruction, with $u=4/9$ and $d_1,d_2$ the normalized marginal differences from Section 2, the discriminant of the quadratic for the scalar diagonal mean $a$ is
+\[
+ [2+2u(d_1+d_2)]^2+4(49/81)(m_0-1+d_1^2+d_2^2)\ge196/27.
+\]
+Clamp its positive root to $[0,E/2]$, its traceless coordinates to $[-a,a]$, and the mixed-entry denominators to at least 117. Every operation fixes exact physical data and is Lipschitz on the bounded determinant box. Thus the formulas yield bounded source estimates $\widehat A,\widehat B,\widehat G$ with
+\[
+ \norm{\widehat A-A}_F+\norm{\widehat B-B}_F+\norm{\widehat G-G}_F
+ \le K_{E,\eta}\epsilon,\quad\epsilon=\norm{y-p_\eta(V)}_\infty .
+\]
+The raw estimates need not be physical.
+
+\paragraph{Parity metric.} For real vectors $x,y$ with $x^Ty\ge0$, direct expansion yields
+\[
+ 2\norm{xx^T-yy^T}_F^2
+ =\norm{x-y}^2\norm{x+y}^2+(\norm{x}^2-\norm{y}^2)^2.
+\]
+The right side bounds both $\norm{x-y}^4$ and $\max(\norm{x}^2,\norm{y}^2)\norm{x-y}^2$; either sign of $y$ yields the same Gram matrix. The lifted stability now gives $d_\pm(V,W)\le K\norm{p_\eta(V)-p_\eta(W)}_\infty^{1/2}$; if the true cross block $C$ is nonzero, the upper bound becomes $K_{V,E,\eta}\norm{p_\eta(V)-p_\eta(W)}_\infty$. The exponent $1/2$ is sharp from Section 3's product/correlated pair.
+
+\paragraph{Convex postprocessing.}
+Choose $xx^T$ as a best rank-at-most-one PSD approximation to $\widehat G$ in Frobenius norm, via its leading positive eigenvalue and eigenvector, or zero. The triangle inequality gives $\norm{xx^T-G}_F=O(\epsilon)$. For $N\ge9$ put $\lambda=1/\lfloor\sqrt N\rfloor$ and fix $\kappa>0$. On the convex spectrahedron $\mathcal V_E$, minimize
+\[
+ F(W)=\norm{A_W-\widehat A}_F^2+\norm{B_W-\widehat B}_F^2+
+ \kappa(\norm{x}^2+\lambda)\norm{w-x}^2,\quad w=\operatorname{vec}(C_W).
+\]
+Sign-align $c$ with $x$ by the physical parity operation; the metric identity gives $F(V^*)\le K(\epsilon^2+\lambda\epsilon)$. A $\tau$-near-global surrogate minimizer $W$ satisfies this bound plus $\tau$. Each empirical frequency is a mean of $m=\lfloor N/9\rfloor$ independent Bernoulli variables. For centered independent summands $X_i$ with $|X_i|\le1$, $\mathbb E(\sum_iX_i)^4=\sum_i\mathbb EX_i^4+6\sum_{i<j}\mathbb EX_i^2\mathbb EX_j^2\le3m^2$. Thus $\mathbb E\epsilon^2\le15/(4m)$ and $\mathbb E\epsilon^4\le45/m^2$, irrespective of dependence between frequencies. For $\tau=O(N^{-1})$, $\mathbb EF(W)=O(N^{-1})$ and $\mathbb EF(W)^2=O(N^{-2})$.
+
+Expanding the outer product gives $\norm{ww^T-xx^T}_F\le2\norm{x}\norm{w-x}+\norm{w-x}^2$, so the marginal and Gram error is at most $K(\epsilon+\sqrt F+F/\lambda)$. Forward determinants are polynomials in the marginal and Gram coordinates by Section 2's block formula, including $\det C$, which is linear in $G$. The uniform spectral floor from Section 3 and positive definite probes give a positive lower bound on all shifted determinants; the inverse square root is Lipschitz on this range. Squaring the resulting probability-error bound and taking expectations proves
+\[
+ \mathbb E R_\eta(W,y)=O_{E,\eta}(N^{-1}),\qquad R_\eta(W,y)=\sum_{j=1}^{15}(p_{\eta,j}(W)-y_j)^2.
+\]
+The residual certificate proved below yields $O(N^{-1/4})$ risk for logarithmic negativity. The quotient metric also yields worst-case $O(N^{-1/4})$ covariance risk and $O_{V,E,\eta}(N^{-1/2})$ at every fixed state with nonzero cross block. The log-negativity rate likewise is pointwise $O_{V,E,\eta}(N^{-1/2})$ if the partial-transpose discriminant is positive: the scalar square-root and clipped log formula is locally Lipschitz in the recovered invariants. If the discriminant vanishes but both symplectic eigenvalues exceed one, log-negativity vanishes on a neighborhood of the recovered invariants. In both cases the global boundedness of log-negativity extends the fixed-state Lipschitz estimate to all physical estimates by increasing its constant outside that neighborhood. The equal-eigenvalue case below one is impossible because their product is at least one; only the case of two unit eigenvalues is excluded.
+
+\paragraph{Residual certificate.}
+Define
+\[
+ R_\eta(W,y)=\sum_{j=1}^{15}\big(p_j(\eta W+(1-\eta)I_4)-y_j\big)^2.
+\]
+For physical $V,W\in\mathcal V_E$ the probability triangle inequality and the global source modulus give the residual certificate
+\[
+ |\EN(W)-\EN(V)|\le C_{E,\eta}\,[2(R_\eta(W,y)+R_\eta(V,y))]^{1/4}.
+\]
+If $\mathbb E R_\eta(W,\widehat p)\le A$ and $\mathbb E R_\eta(V,\widehat p)\le B$, the expected loss is at most $C_{E,\eta}[2(A+B)]^{1/4}$. In particular a fit within $\tau$ of the global squared-residual minimum has $A\le B+\tau$, with $B\le15/(4m)$ for the nine-setting experiment. These conditional residual estimates have also been formalized in Lean. They do not certify that a given search attains the global minimum.
+
+\paragraph{Bit-complexity.}
+For fixed rational $E,\eta$, a rank-one initialization without an eigenvalue-gap requirement is available. Pick $i$ maximizing $M=\widehat G_{ii}$. If $M\le\lambda$ use $x=0$; otherwise $x_j=\operatorname{clip}(\widehat G_{ji},-M,M)/\sqrt M$. With $\delta=\norm{\widehat G-G}_F$, the first case gives $\norm c^2\le4(\lambda+\delta)$. If $M>\lambda$ and $\delta\ge M/2$, both $\norm x^2\le4M$ and $\norm c^2\le4(M+\delta)$ are $O(\delta)$. Otherwise select $c_i\ge0$; $c_i^2\ge M-\delta$, each $\abs{c_j}\le\sqrt{M+\delta}$, and the clipped estimated product differs from $c_jc_i$ by at most $2\delta$. Using $\abs{c_i-\sqrt M}\le\delta/\sqrt M$ gives $\norm{x-c}\le K\delta/\sqrt M$. Hence the Gram error is $O(\epsilon+\lambda)$ in all cases. The additional $O(\lambda^2)$ term in $F(V^*)$ and $O(\lambda)$ term in the forward error preserve $\mathbb EF=O(N^{-1})$, $\mathbb EF^2=O(N^{-2})$ and $\mathbb E R_\eta=O(N^{-1})$ because $\lambda=\Theta(N^{-1/2})$. Rounding the raw lift to $O(1/N)$ before choosing the pivot and computing square roots to adequate inverse-polynomial precision suffices, as $\sqrt M\ge\sqrt\lambda$ whenever division is used.
+
+The spectrahedron has strict point $W_0=(1+E/4)I_4/2$, with spectral margin $(E-4)/8$ and trace slack $(E-4)/2$. Its realification is an affine $8\times8$ symmetric matrix inequality. The epigraph of the bounded rational convex quadratic, truncated above, is a convex body with known inner and outer balls and rational separation oracle (PSD, trace and quadratic subgradient). Standard ellipsoid weak optimization \cite{GLS} obtains inverse-polynomial additive error with polynomial bit complexity. A nearby almost-feasible point is mixed with $W_0$ using the known margin to satisfy exact feasibility, incurring $O(1/N)$ objective error with sufficiently accurate weak optimization. Thus postprocessing the fifteen count frequencies takes polynomial time in $\log N$, excluding observation acquisition and tallying. Evaluating $\EN(\widehat W)$ from the rational covariance to additive precision $O(N^{-1/2})$ also has polynomial bit complexity in $\log N$, using $\widetilde\nu_-^2\ge E^{-2}$ and adequate inverse-polynomial square-root precision. No iteration claim about the implemented floating-point Newton method follows.
+
+\paragraph{Matching lower bound.} The matched pair in Section 5 has quotient separation at least a fixed multiple of $t$: one cross block vanishes. The same transcript-affinity and two-point argument applies to this metric and gives the matching $N^{-1/4}$ minimax lower bound in the same finite-menu and calibrated upstream-loss adaptive regimes. Use the vacuum estimate for $N<9$. For arbitrary centered probes at ideal calibration a different pair has $A=B=(1+s)I$, $C_+=(s/2)I$ and $C_-=(s/2)Z$. Both are strictly physical since $V\succeq(1+s/2)I$, and $d_\pm(V_+,V_-)=\sqrt2s$. The invariant scalar summary $g(C)=(|C_{11}+C_{22}|-|C_{11}-C_{22}|)/2$ is respectively $s/2,-s/2$; the reverse triangle inequality yields $|g(C)-g(C')|\le\min_{\sigma=\pm1}(|C_{11}-\sigma C'_{11}|+|C_{22}-\sigma C'_{22}|)\le\sqrt2d_\pm(V,W)$. The ideal actual four-cell sign-pair chi-square bound $2s^4$ and uniform finite-history scalar risk lower bound are Lean-checked in the accompanying formal archive; the calibrated version is derived below in Section~\ref{sec:calibration}. Taking $s=cN^{-1/4}$ and a policy-independent sufficiently small $c>0$ gives the quotient risk lower bound even with unlimited continuous centered adaptivity, including independent randomization by the same uniform-pair argument. This separates the entanglement functional's faster adaptive rate from full covariance recovery, rather than a computational-statistical gap.
+
+
+\input{Gaussian-Extensions.tex}
+\input{Gaussian-Calibration.tex}
+\section{Numerical and experimental interpretation}\label{sec:numerical}
+The three numerical studies have distinct roles: benchmarking binary and homodyne estimates on shrinking witnesses, testing general-state fitting on asymmetric covariances, and certifying the physical convex-hybrid bridge. All data are synthetic.
+A physically realizable matched pair is obtained by generating a two-mode squeezed vacuum with parameter $t=\sinh(2s_0)$, or two independent thermal modes with covariance $aI$, $a=\cosh(2s_0)$, then applying the identical local squeeze $\operatorname{diag}(\sqrt r,1/\sqrt r)$ to each mode. The marginals agree while source logarithmic negativity is $\operatorname{arsinh}t$ or zero. An upstream beam-splitter loss with calibrated transmissivity $\eta$ precedes the three local inverse-squeezing settings and ideal binary vacuum detections. An independent homodyne benchmark can estimate the known-family covariance parameters. This does not require an assertion about the efficacy of ideal threshold detection in a real optical lab.
+
+We simulated the exact four-outcome distributions using standard-library binomial draws, $E=8$, $r=1.3$, $\eta=0.65$, and $t=0.7N^{-1/4}$; no experimental data are used. At all 48 exact-probability cases tested across loss values and witness strengths the numerical direct inversion agreed with source log-negativity to $10^{-6}$. However, with finite-shot data the direct clamped algebraic estimator can have large positive bias: at $N=921600$ its mean absolute entangled-case error was $0.8933$ (400 replicates). Practical general-state estimation at these parameters calls for physically constrained least squares or likelihood fitting, not unregularized direct inversion.
+
+For a narrow controlled demonstration, fit the known-$r$ two-parameter family with $A=B=a\operatorname{diag}(r,r^{-1})$, $C=t\operatorname{diag}(r,-r^{-1})$, $1\le a\le E/[2(r+r^{-1})]$, $0\le t^2\le a^2-1$. This is a physical family because its ordinary symplectic eigenvalues are $\sqrt{a^2-t^2}$. Fit $a$ by scalar least squares on the six marginal frequencies, then fit $b=t^2$ by scalar least squares on the nine joint frequencies in $[0,a^2-1]$. Output $\max(0,-\log(a-\sqrt b))$. For comparison, collect $N$ simultaneous $q$-quadrature pairs, in vacuum variance-one units, with empirical second moments $s_{AA},s_{BB},s_{AB}$. Write $\operatorname{clip}(x,l,u)=\min(u,\max(l,x))$. The homodyne estimate is
+\[
+ \hat a=\operatorname{clip}\left(\frac{(s_{AA}+s_{BB})/2-(1-\eta)}{\eta r},1,\frac{E}{2(r+r^{-1})}\right),\quad
+ \hat t=\operatorname{clip}\left(\frac{s_{AB}}{\eta r},0,\frac E2\right),
+\]
+with output $\max(0,-\log(\max(E^{-1},\hat a-\hat t)))$. This family-restricted homodyne estimator avoids introducing an artificial square-root constraint at the pure boundary. Both fits know the restricted family, centering, loss and $r$, but not the true $a$, $t$, or entangled/product label. $N$ counts total independent two-mode copies, not copies per setting. The simulations use 150 and 1000 independent replicates respectively; fixed random seeds, source code, all numerical outputs and Monte Carlo standard errors accompany the reproducibility archive. No apparatus or setting-switch overhead is modeled.
+For a general-state numerical comparison, we additionally fitted all ten entries of a symmetric $4\times4$ covariance to the same 15 empirical frequencies by unweighted least squares, using the residual certificate of Section 6.
+
+The numerical fit uses six-start Nelder--Mead search (850 iterations per start), with four starts from estimated marginals and perturbed cross-blocks and two from the relative signs of the complex-square inversion. The two best fits are additionally refined by damped finite-difference Gauss--Newton (70 iterations), accepting only a reduced residual. No true $r,t$ or state label is supplied. Trial covariances are repaired to be positive definite, rescaled to a strict physical symplectic floor, and, if necessary, mixed with a slightly thermal vacuum to enforce the energy cap. We used 60 independent replications per label and shot budget. Exact rational LDL factorization of the saved decimal uncertainty matrices and exact trace comparisons verified strict physicality and $\tr W\le8$ for all 720 resulting fits, plus 320 out-of-family fits described below. These certify feasibility, not global optimization.
+
+\begin{center}
+\begin{tabular}{r|rr|rr|rr}
+$N$ & \multicolumn{2}{c|}{Binary (known $r$)} & \multicolumn{2}{c|}{Binary (general)} & \multicolumn{2}{c}{Homodyne (known $r$)}\\
+ & product & entangled & product & entangled & product & entangled\\\hline
+900 & 0.11613 & 0.11948 & 0.05650 & 0.08591 & 0.01271 & 0.04648\\
+3600 & 0.06270 & 0.08977 & 0.05098 & 0.06927 & 0.00619 & 0.02373\\
+14400 & 0.04790 & 0.06403 & 0.04072 & 0.04845 & 0.00288 & 0.01184\\
+57600 & 0.03395 & 0.04363 & 0.02794 & 0.03371 & 0.00150 & 0.00579\\
+230400 & 0.02354 & 0.02818 & 0.01567 & 0.02544 & 0.00076 & 0.00276\\
+921600 & 0.01968 & 0.02120 & 0.01179 & 0.01812 & 0.00038 & 0.00144\\
+\end{tabular}
+\end{center}
+For this shrinking witness sequence the known-$r$ entangled binary MAE times $N^{1/4}$ ranges from 0.617 to 0.702, and the homodyne MAE times $N^{1/2}$ from 1.32 to 1.43. The general-fit entangled MAE times $N^{1/4}$ ranges from about 0.470 to 0.562; across both labels and all shot budgets, $N$ times the mean squared residual lies between 4.79 and 7.73. This is consistent with, but does not prove, residual control at the required rate. At $N=921600$ the general-fit entangled MAE is $0.01812$ (Monte Carlo standard error $0.00085$). The two binary fits use independent simulated samples, so the numerical comparison is descriptive, not a paired superiority test. The general fit itself is not restricted to the witness family. No global optimization, runtime guarantee, experimental data or universal minimax constant is claimed. 
+
+\paragraph{Out-of-family checks.} On an asymmetric mixed entangled state with true $\EN=0.71655$, and a correlated asymmetric separable state, the refined fit achieved MAEs $0.05393,0.00572$ at $N=14400$ and $0.01394,0$ at $N=921600$ (40 replications per state); the simpler random-start optimizer had entangled MAEs $0.08751,0.07614$ on these same draws. These two development states guided the choice of initialization and refinement. We then froze the optimizer and generated eight additional rational mixed covariances (four asymmetric entangled and four correlated separable) using separate fixed seeds, selected by physicality and a trace cap only. Over ten independent replications per state at each shot budget, the mean of the statewise MAEs for entangled/separable states was $0.06343/0.02719$ at $N=14400$ and $0.00682/0.00029$ at $N=921600$. The individual held-out state results, exact matrices and scripts are supplied. This modest finite holdout supports general-state feasibility, not universal accuracy or experimentally measured performance.
+
+\paragraph{Certified convex hybrid.}
+For the quadratic surrogate of Section 6 use $\kappa=0.01$ and global objective tolerance $64/N$. Our handwritten log-barrier Newton solver seeks a strictly physical candidate with realification $M=\left(\begin{smallmatrix}W&-\Omega\\\Omega&W\end{smallmatrix}\right)\succ0$ and trace slack $s=E-\tr W>0$. At barrier parameter $\mu>0$ let $r=\nabla F-\mu\operatorname{tr}(M^{-1}\nabla M)+\mu\nabla\tr W/s$ in the ten raw coordinates. Convexity, $\operatorname{tr}(M^{-1}M(U))\ge0$ for feasible $U$, $\tr U-\tr W\le s$, and the entry bounds give
+\[
+ F(W)-\inf_{U\in\mathcal V_E}F(U)\le9\mu+2E\norm r_1.
+\]
+The actual serialized surrogate gap is checked exactly by rational arithmetic. We accept a local refinement only if exactly physical and its rigorous upper $R_\eta$ bound is at most the incumbent's lower bound. Keeping the incumbent otherwise preserves the ideal estimator's $O(N^{-1})$ expected residual and minimax risk.
+
+On 240 fits (two shrinking witnesses, two asymmetric development states and eight previously examined additional states at two budgets, ten independent replicate frequency vectors per state and budget using a fresh simulation seed distinct from the witness benchmark above), independent exact rational checks certified strict physicality, every global surrogate gap below $64/N$ (maximum $N$ times bound $31.79$), and strict residual reduction after hybrid selection. The raw convex estimator is poorly conditioned. The following mean statewise MAEs on the four entangled and four separable additional states compare convex-only, three-start Gauss--Newton (from the convex solution and the two analytic relative-sign inverse initializations, each with at most 70 damped steps), previous multistart, and the complete hybrid on identical draws.
+\[
+\begin{array}{r|l|rrrr}
+N&\text{states}&\text{convex}&\text{3-start GN}&\text{prior fit}&\text{hybrid}\\\hline
+14400&\text{entangled}&0.27152&0.14585&0.09137&0.09159\\
+14400&\text{separable}&0.56147&0.02433&0.02131&0.02218\\
+921600&\text{entangled}&0.13599&0.00917&0.00918&0.00917\\
+921600&\text{separable}&0.19748&0.00071&0.00057&0.00071
+\end{array}
+\]
+At $N=921600$ the entangled witness MAEs were $0.08330,0.03623,0.02110,0.02110$. A stricter initial pilot tolerance failed on one hard fixture; the fixed $64/N$ tolerance and downweighted cross block were adopted before rerunning the 240-fit comparison. Some pilot draws recur under its fixed seed, so this is not a blind validation of the new convex solver. All selected refinements passed independent rational determinant and 72-bit square-root interval checks of residual dominance. These results demonstrate feasible, globally gap-certified \emph{surrogate} fits on tested data and comparable accuracy to the prior solver, not superiority. The numerical preprocessing roundoff is not formally certified; we do not claim that every future floating-point input meets tolerance or that the hybrid globally minimizes the original residual. The ideal bit-time existence argument in Section 6 is distinct from these tests.
+
+The numerical studies in this section use ideal post-squeezing detection $d_A=d_B=\gamma_A=\gamma_B=1$; known upstream loss is as specified in each experiment. The calibrated detectors are analyzed in Section~\ref{sec:calibration} and illustrated in Section 11. Systematic probability perturbations do not imply entanglement quantification for non-Gaussian states. Displacement is outside the present model; the calibrated continuously adaptive case is treated in Section~\ref{sec:calibration}.
+\section{Fresh holdout and adaptive diagnostic}
+The frozen convex-hybrid solver was evaluated on twelve new exact rational physical covariances, six entangled and six separable, generated from a new prescribed seed, with no tuning or state selection by estimator performance. Two independent samples per state and shot budget yielded 48 fits. All baseline surrogate primal--dual certificates passed; every selected refinement had an independently enclosed original residual no greater than the baseline. The following mean absolute log-negativity errors average all 24 records at each indicated budget:
+\[
+\begin{array}{r|rr}
+N&\text{convex alone}&\text{certified hybrid}\\\hline
+14\,400&0.437085&0.062001\\
+921\,600&0.123408&0.014948
+\end{array}
+\]
+The maximum hybrid errors were 0.482659 and 0.129641, and median errors 0.024330 and 0.000351, respectively. The full manifest, exact rational trace and LDL tests, immutable solver hashes and every record are retained. This is a fresh synthetic holdout distinct from the earlier reused-pilot benchmark, not evidence of a practical advantage over other quantum measurements.
+
+To isolate the adaptive stage-two mechanism, use the rank-one witness family with $u=0.4N^{-1/10}$, known \emph{local pilot blocks} (oracle local pilot only), $\eta_B=0.55$, $\gamma_B=0.8$, $d_A=0.75$, $d_B=0.6$, and the independent pair statistic with an independent marginal batch. In 256 replicates per state and budget, the entangled-path logneg MAEs at $N=10^6,10^9,10^{12}$ were $0.01093,0.001126,0.0001014$; scaled by $N^{3/10}$ they were $0.689,0.565,0.404$. The separable-path scaled errors were $0.597,0.506,0.349$. Alice's click probabilities were approximately $0.00377,0.000950,0.000239$. These numbers illustrate the rare-event structure and finite-sample scale; the determinant-contrast error multiplied by $N^{3/5}$ is not flat over these three budgets. In particular the target entanglement is smaller than the absolute error in these hard states, and the experiment is not an end-to-end noisy-pilot validation. No laboratory acceleration claim follows.
+
+\paragraph{End-to-end numerical routing diagnostic (negative result).} We additionally tested an explicit clipped numerical pilot (using the fixed-radius physical clamp of Section 9) without oracle local blocks on rank-one families conjugated by nonsymmetric local symplectics, with the same asymmetric calibration, $256$ repetitions per state and budget, and fixed seed. The exact noiseless pilot recovers $D,v$ to absolute error below $6\times10^{-14}$ in all six fixtures (floating-point check). However, at $N=10^6,10^9,10^{12}$, entangled-state mean absolute errors are $0.23176,0.06312,0.01992$; separable-state errors $0.24153,0.06399,0.01986$. Not one of the $1536$ records enters the rare-click branch at threshold $h^4$ (one returns zero, the others use the pilot). This finite-range diagnostic is not the Lipschitz-extension existence proof, but it shows that its asymptotic gain need not manifest at feasible shot counts with a direct algebraic pilot. We do not claim experimental acceleration or superiority over the certified fixed-menu hybrid. A paired follow-up replaced the algebraic pilot by the noise-adapted convex surrogate and physical Gauss--Newton hybrid calibrated for the same asymmetric detector law (no oracle blocks). Two disjoint prescribed seed ranges give 320 independent replicates per state at each of $N=10^9,10^{12}$, 1280 records total, with identical first-stage counts across methods. All 1280 baseline surrogate gaps passed the $64/N$ certificate; all fitted candidates used in the comparison passed rational physicality tests and 1255 refinements had certified residual reduction. The mean absolute errors (algebraic, convex, hybrid) were $(0.06459,0.06854,0.06341)$ at $10^9$ and $(0.02010,0.01677,0.01362)$ at $10^{12}$. At the larger budget the hybrid's median discriminant error was $0.00346$ versus $0.00659$ algebraically, still far above the routing threshold $1.58\times10^{-5}$. None of the algebraic or convex-only fits routed to stage two; hybrid routed 0/640 and 4/640 at the two budgets, respectively. Thus constrained fitting improves finite-range error at the larger budget, but provides no evidence of a practical change in the adaptive exponent. The new test is synthetic and its local nonlinear refinement is not a global optimization guarantee. All diagnostics and configurations are retained.\par
+
+\section{Prior work and verification scope}\label{sec:prior}
+Local on/off entanglement witnesses and exact quantification based on intermode and cross-copy operations were established by Fiur\'{a}\v{s}ek and Cerf \cite{FC}. Earlier minimal-measurement protocols use local covariance and parity-conditioned observables \cite{Haruna,Rigolin}, or number and purity measurements after joint-mode processing \cite{RigolinTwo}; their minimality notions differ from fixed centered binary probes. Photon-number-resolving, interferometric and higher-order photon-statistics protocols \cite{Kumar,Avagyan,Barasinski,Dutta,Heinzel,Sudak,BA} also use different observables. Local squeezing with binary counting has also been used to detect Bell nonlocality \cite{Lezama}. Gondret et al.\ \cite{Gondret} quantify entanglement for thermal marginals using particle-number moments and loss correction, rather than the centered binary effects considered here. Adaptive trace-distance tomography \cite{Bittel} and local estimation bounds for particular Gaussian families \cite{Genoni} do not address our worst-case binary-probe problem.
+
+The precursor \cite{MotavalliPhoton} already establishes exact three-setting identifiability and shows that two settings fail one-mode covariance identification. Here the contributions are entanglement-specific two-probe impossibility, global quantitative stability, sharp fixed-dimensional finite-shot rates and a tractable physical parity-quotient estimator. Its many-site adaptive lower bound concerns a different target. A December 2026 citation screen (72 indexed titles citing \cite{FC}, 10 citing \cite{Kumar}), targeted searches and examination of the closest accessible primary sources located no equivalent theorem suite; this does not establish historical priority.
+
+The mode-resolved PNR obstruction should be distinguished from total-count-only characterization \cite{Avagyan,AvagyanTotal}, as well as the residual invariant ambiguity of low-order intensity measurements and entanglement bounds in \cite{Sudak,Barasinski}. The thermal-marginal hypothesis of \cite{Gondret} excludes the general locally squeezed witness in Section~\ref{sec:pnr}. Their discussion immediately preceding the conclusion asks whether higher-order number correlations could extend the criterion beyond thermal marginals. Theorem~\ref{thm:pnr} gives a negative answer for unrestricted centered two-mode Gaussian states when only unsqueezed joint number statistics are available: higher orders cannot distinguish a pair with identical full distributions. This does not challenge their positive thermal-marginal result. Searches against these closest sources have not located the same mode-resolved full-law counterexample or calibrated adaptive phase boundary; this is a targeted negative search, not a proof of priority.
+
+Lifting and sign-invariant matrix norms are established in phase retrieval \cite{PhaseLift,BalanZou,Procrustes}; physical covariance projection is also established \cite{LNS}. Our specific contribution combines the exact binary-data Gram lift with a noise-adapted physical convex objective and sharp statistical rates, not a new general phase retrieval or projection method. The targeted additional December 2026 searches located no equivalent combination but do not establish historical priority.
+
+\paragraph{Verification scope.} The Lean 4.34.1 proof archive contains 211 source modules. A fresh isolated topological compilation with warnings as errors and an independent native kernel replay succeeded for all 211 modules. All 538 declaration axiom queries matched the source inventory. Queried declarations depend only on standard Lean axioms (propositional extensionality, classical choice, quotient soundness). The exact one-sided signature obstruction and full scalar-shift PNR witness, six-setting exact recovery, the physical rank-one local gap and passive-contrast identity, calibrated finite-memory lower bounds and randomized lower bounds are covariance/probability-level theorems. The six-setting global modulus and calibrated adaptive upper bound are analytic compositions of verified algebraic, matrix and finite-risk lemmas, not single end-to-end Lean declarations. The fixed-menu arbitrary-data extension, bit-complexity argument, general seed integration, solver implementation, local six-probe statistical lower composition, the full covariance quotient metric upper and scalar-to-metric lower bridge, and general four-cell law positivity proof are analytic or numerical ingredients; the conditional Gaussian/Fock-space/PPT measurement dictionaries are external. The sign-summary lower at every fixed calibration, including its probability-law and randomized finite-history statements, and parity Lipschitz bridge are Lean-checked. The formal source archive includes the complete statement and axiom inventory; no historical priority, correctness of the physical apparatus, or human peer-review claim is implied by machine verification.
+
+\paragraph{Contributions and AI use.}
+Ali Reza Motavalli directed the research scope. OpenAI ChatGPT contributed to mathematical development, formalization, computations, literature review and drafting; Google Gemini contributed mathematical reasoning and critique.
+
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{0.3ex}\setlength{\parsep}{0pt}
+\bibitem{FC} J. Fiur\'{a}\v{s}ek and N. J. Cerf, How to measure squeezing and entanglement of Gaussian states without homodyning, Phys. Rev. Lett. 93, 063601 (2004), \href{https://arxiv.org/abs/quant-ph/0311119}{arXiv:quant-ph/0311119}.
+\bibitem{Haruna} L. F. Haruna, M. C. de Oliveira and G. Rigolin, Minimal set of local measurements and classical communication for two-mode Gaussian state entanglement quantification, Phys. Rev. Lett. 98, 150501 (2007), erratum 99, 059902 (2007), \href{https://arxiv.org/abs/quant-ph/0702081}{arXiv:quant-ph/0702081}.
+\bibitem{Rigolin} G. Rigolin and M. C. de Oliveira, Complete state reconstruction of a two-mode Gaussian state via local operations and classical communication, Phys. Rev. A 79, 030302(R) (2009), \href{https://arxiv.org/abs/0807.1362}{arXiv:0807.1362}.
+\bibitem{Banchi} L. Banchi, S. L. Braunstein and S. Pirandola, Quantum fidelity for arbitrary Gaussian states, Phys. Rev. Lett. 115, 260501 (2015), \href{https://arxiv.org/abs/1507.01941}{arXiv:1507.01941}.
+\bibitem{Simon} R. Simon, Peres-Horodecki separability criterion for continuous variable systems, Phys. Rev. Lett. 84, 2726 (2000).
+\bibitem{Adesso} A. Serafini, F. Illuminati, M. G. A. Paris and S. De Siena, Entanglement and purity of two-mode Gaussian states in noisy channels, Phys. Rev. A 69, 022318 (2004), \href{https://arxiv.org/abs/quant-ph/0310087}{arXiv:quant-ph/0310087}.
+\bibitem{Weedbrook} C. Weedbrook et al., Gaussian quantum information, Rev. Mod. Phys. 84, 621 (2012).
+\bibitem{Bittel} L. Bittel, F. A. Mele, J. Eisert and A. A. Mele, Energy-independent tomography of Gaussian states, \href{https://arxiv.org/abs/2508.14979}{arXiv:2508.14979}.
+\bibitem{Gondret} V. Gondret, C. Lamirault, R. Dias, C. Leprince, C. I. Westbrook, D. Clément and D. Boiron, Quantifying two-mode entanglement of bosonic Gaussian states from their full counting statistics, Phys. Rev. Lett. 135, 100201 (2025), \href{https://arxiv.org/abs/2503.09555}{arXiv:2503.09555}.
+\bibitem{Genoni} M. G. Genoni, P. Giorda and M. G. A. Paris, Optimal estimation of entanglement, Phys. Rev. A 78, 032303 (2008), \href{https://arxiv.org/abs/0804.1705}{arXiv:0804.1705}.
+\bibitem{RigolinTwo} G. Rigolin and M. C. de Oliveira, Quantification of continuous variable entanglement with only two types of simple measurements, Ann. Phys. 323, 2172--2182 (2008), \href{https://arxiv.org/abs/quant-ph/0608184}{arXiv:quant-ph/0608184}.
+\bibitem{Kumar} C. Kumar, R. Sengupta and Arvind, Optimal characterization of Gaussian channels using photon-number-resolving detectors, Phys. Rev. A 102, 012616 (2020), \href{https://arxiv.org/abs/2004.06649}{arXiv:2004.06649}.
+\bibitem{AvagyanTotal} A. Avagyan, E. Knill and S. Glancy, Multi-mode Gaussian state analysis with total photon counting, J. Phys. B (2023), \href{https://doi.org/10.1088/1361-6455/ace175}{doi:10.1088/1361-6455/ace175}.
+\bibitem{Avagyan} A. Avagyan, E. Knill and S. Glancy, Multimode Gaussian state analysis with one bounded photon counter, Phys. Rev. A 111, 033713 (2025).
+\bibitem{VidalWerner} G. Vidal and R. F. Werner, Computable measure of entanglement, Phys. Rev. A 65, 032314 (2002), \href{https://arxiv.org/abs/quant-ph/0102117}{arXiv:quant-ph/0102117}.
+\bibitem{Barasinski} A. Barasi\'nski, J. Pe\v{r}ina Jr. and A. \v{C}ernoch, Quantification of quantum correlations in two-beam Gaussian states using photon-number measurements, Phys. Rev. Lett. 130, 043603 (2023), \href{https://arxiv.org/abs/2209.05422}{arXiv:2209.05422}.
+\bibitem{Dutta} A. Dutta, S. Ghosh, J. Kim and R. Sengupta, Robust entanglement detection in arbitrary two-mode Gaussian state: a Stokes-like operator-based approach, \href{https://arxiv.org/abs/2103.12987}{arXiv:2103.12987v2} (2026).
+\bibitem{MotavalliPhoton} A. R. Motavalli, What local photon counts reveal about Gaussian entanglement, unrefereed preprint, 22 December 2026, \href{https://github.com/alirezmota-zo/local-photon-counting/blob/e9ba2d60c0211c521b8945c82e27fcd7c4d9d9f4/photons.tex}{versioned manuscript}.
+\bibitem{Lezama} A. Lezama and A. Auyuanet, Bell non-locality in two-mode Gaussian states revealed via local squeezing, \href{https://arxiv.org/abs/2309.03016}{arXiv:2309.03016} (2023).
+\bibitem{Heinzel} P. Heinzel and R. Sondenheimer, Exploiting higher-order correlation functions for photon-statistics-based characterization and reconstruction of arbitrary Gaussian states, \href{https://arxiv.org/abs/2510.09083}{arXiv:2510.09083} (2025).
+\bibitem{Sudak} N. Sudak et al., Efficient characterization of N-beam Gaussian fields through photon-number measurements: quantum universal invariants, Phys. Rev. Research 7, 023278 (2025), \href{https://arxiv.org/abs/2506.05084}{arXiv:2506.05084}.
+\bibitem{BA} L. Banchi and U. L. Andersen, Learning Gaussian boson sampling experiments from their samples, \href{https://arxiv.org/abs/2612.27128}{arXiv:2612.27128} (2026).
+\bibitem{PhaseLift} E. J. Candès, T. Strohmer and V. Voroninski, PhaseLift: exact and stable signal recovery from magnitude measurements via convex programming, Comm. Pure Appl. Math. 66, 1241--1274 (2013), \href{https://arxiv.org/abs/1109.4499}{arXiv:1109.4499}.
+\bibitem{BalanZou} R. Balan and D. Zou, On Lipschitz analysis and Lipschitz synthesis for the phase retrieval problem, Linear Algebra Appl. 496, 152--181 (2016), \href{https://arxiv.org/abs/1506.02092}{arXiv:1506.02092}.
+\bibitem{Procrustes} S. Tu, R. Boczar, M. Simchowitz, M. Soltanolkotabi and B. Recht, Low-rank solutions of linear matrix equations via Procrustes flow, Proc. ICML, PMLR 48, 964--973 (2016).
+\bibitem{LNS} L. Leppäjärvi, I. Nechita and R. Sengupta, Generating random Gaussian states, J. Math. Phys. 65, 082201 (2024), Sec. 3.1, \href{https://arxiv.org/abs/2401.13435}{arXiv:2401.13435}.
+\bibitem{GLS} M. Grötschel, L. Lovász and A. Schrijver, Geometric methods in combinatorial optimization, in Progress in Combinatorial Optimization, Academic Press (1984), pp. 167 ff.; see also \textit{Geometric Algorithms and Combinatorial Optimization}, Springer (1988), Ch. 4.
+\end{thebibliography}
+\end{document}

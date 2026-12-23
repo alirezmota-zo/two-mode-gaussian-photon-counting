@@ -1,0 +1,89 @@
+\section{One-sided resource obstruction and the six-setting protocol}
+\label{sec:one-sided}
+The common-budget statement of Theorem 1.2 can be strengthened considerably. The obstruction is not simply a shortage of joint probability samples: two settings on one side can leave even the complete conditional state of the other side unchanged.
+
+\begin{theorem}[One-sided fixed-probe obstruction]
+Fix $E>4$ and two pure centered positive definite probe covariances $P_0,P_1$ on Alice's mode, each of determinant one. For any fixed $\lambda>0$ there exist strictly physical source covariances $V,W$ of trace less than $E$, one PPT and one non-PPT, such that for both $i=0,1$
+\[
+ \det(A_V+\lambda P_i)=\det(A_W+\lambda P_i),\quad
+ B_V=B_W,\quad
+ C_V^T(A_V+\lambda P_i)^{-1}C_V=C_W^T(A_W+\lambda P_i)^{-1}C_W .
+\]
+Consequently, for $\lambda=1$ with ideal centered vacuum detection at these two settings on Alice, and for $\lambda\ge1$ with a common fixed detector efficiency $d=2/(1+\lambda)$, even arbitrary measurements on Bob, including full conditional covariance or conditional state tomography, cannot distinguish the two states. The identical-data conclusion uses the Gaussian conditional-state dictionary.
+\end{theorem}
+\begin{proof}
+A determinant-one change of local coordinates transforms distinct pure probes to $I,\operatorname{diag}(s,s^{-1})$, $s>1$ (orientation-preserving eigenbasis). The equal-probe case is a subset of the distinct case. For shifts $P=\lambda I$, $Q=\lambda\operatorname{diag}(s,s^{-1})$, put
+\[
+ T_t=\frac{1}{1-st^2}
+ \begin{pmatrix}1+st^2&2st\\ 2t&1+st^2\end{pmatrix}.
+\]
+Direct multiplication gives $\det T_t=1$ and $T_t(Q-P)T_t^T=Q-P$. Accordingly, the transformation
+$A'=T_t(A+P)T_t^T-P$, $C'=T_tC$, $B'=B$ preserves both shifted determinants and both normalized adjugate quadratic forms, since $T_t^T\adj(T_t M T_t^T)T_t=\adj M$. This proves all signature identities.
+
+To vary PPT despite that invariance, start with the boundary covariance
+$A=(1+q)UU^T$, $C=2qUZ$, $B=b I$, $b=1+4q$, with $q>0$ small and $U$ determinant one. It is a local congruence of the strictly physical PPT-boundary state with $U=I$, whose ordinary uncertainty determinant is $16q^2>0$ (the two diagonal covariance invariants also give the strict uncertainty by the symplectic formula). Let $G$ be Alice's normalization and choose $U=G\left(\begin{smallmatrix}1&e\\0&1\end{smallmatrix}\right)$, with $e$ small and positive. In original coordinates the trace is $4+10q+(1+q)e^2<E$ by choosing $q,e$. The off-diagonal entry of $UU^T$ can be made nonzero: it is a polynomial in $e$ of degree at most two, not identically zero since $\det G=1$.
+
+With $p(V)=\det V-\widetilde\Delta+1$, a shifted determinant expansion gives
+\[
+ p(V_t)-p(V_0)=\lambda\tr(T_t M T_t^T-M),\qquad
+ M=(A+\lambda I)-b(bA-CC^T+b\lambda I).
+\]
+Here $M_{12}=-4q(2+5q)(UU^T)_{12}\ne0$. The trace difference has numerator
+$4(s+1)t(1+st^2)M_{12}+4t^2(s+1)(M_{11}+sM_{22})$ over $(1-st^2)^2$. For sufficiently small $t$ and $-t$, the signs are opposite. Strict ordinary physicality and trace margin persist; at the base the PPT root is simple and the other root exceeds one. Hence the sign of $p$ distinguishes separability from entanglement in this neighborhood. Transport back by $G^{-1}$ preserves both signature equalities and PPT. For such a binary outcome on Alice, the conditional Gaussian on Bob after the no-click event has the common covariance $B-C^T(A+\lambda P_i)^{-1}C$ and common probability; the complementary unnormalized state is the common Bob marginal minus the common no-click state. Therefore arbitrary Bob measurements preserve indistinguishability.
+\end{proof}
+
+\begin{theorem}[Six settings, squeezing on only one side]
+Alice uses no squeezing and alternates the calibrated detector efficiency values $1,2/3$, equivalently shifts $l I$, $l=1,2$, with no-click amplitude $1+l$. Bob uses the three pure probes of Theorem 1.1. On $\mathcal V_E$ the six setting pairs determine $\EN$, and its global modulus in these eleven probabilities is $O_E(\varepsilon^{1/2})$. The six-setting cyclic experiment has worst-case expected absolute error $O_E(N^{-1/4})$. At a rank-one PPT-boundary covariance no uniformly better local exponent or local minimax rate is possible for this menu.
+\end{theorem}
+\begin{proof}
+The two Alice marginal determinants $m_l=\det(A+lI)$ give $\tr A=m_2-m_1-3$ and $\det A=2m_1-m_2+2$. Bob's three marginal determinants recover $B$ as before. Write
+\[
+ f_{lk}=m_l n_k-\det(V+lI\oplus D_k),\quad M=C^TC,\quad N=C^T\adj(A)C.
+\]
+The block determinant identity gives $f_{2k}-f_{1k}=\tr(M\adj(B+D_k))$ and $2f_{1k}-f_{2k}=\tr(N\adj(B+D_k))-\det M$.
+For $B=b_0 I+zZ+wX$ and a symmetric matrix $mI+nZ+oX$, the three pairings can be inverted explicitly: if they are $y_0,y_1,y_2$, let $d_i=65(y_i-y_0)/144$, $i=1,2$. Then
+\[
+ m=\frac{y_0/2-zd_1-wd_2}{b_0+1-4(z+w)/9},\qquad n=4m/9-d_1,\quad o=4m/9-d_2 .
+\]
+The denominator exceeds zero and is at least $1+b_0/9$ for $B\succeq0$. This inversion recovers both $M,N$, hence $|\det C|=\sqrt{\det M}$ and
+$\det V=\det A\det B-\tr(N\adj B)+\det M$. Using the sign-free spectral reduction of Gondret et al. \cite[Appendix A]{Gondret}, it suffices to use the expression $D=\det A+\det B+2|\det C|$: for $\det C<0$ it is the partial-transpose invariant; otherwise physicality makes its ordinary spectral root at least one and the PPT root no smaller, so $\EN=0$.
+
+On the energy ball all data maps from the probabilities to the local determinants and contrasts are Lipschitz. The explicit pairing inversion is uniform (perturbing three pairings by at most $e$ perturbs its coefficients by at most $17e,9e,9e$), including the Lipschitz perturbation of the Bob block. Thus $M,N,\det M,\det V$ have $O_E(\varepsilon)$ errors. The remaining square-root determinant does not cost two successive square roots. For a state with $r=\|C\|_F$, the difference in $\sqrt{\det M}$ splits into $u+w$ with $|u|\le C_E r\sqrt\varepsilon$, $|w|\le C_E\varepsilon$, by expanding the quadratic determinant in the perturbed Gram entries and splitting the square-root modulus. The physical discriminant satisfies $\mathcal D=D^2-4\det V\ge S$, where $S=\|C_*\|_F^2$ for determinant-one standardized local coordinates, and $r^2\le E^2S$ since $C=L_A C_* L_B^T$ and each determinant-one standardizing factor satisfies $\|L_R\|_{\mathrm{op}}^2\le\tr(A_R)/\sqrt{\det A_R}\le E$. Consequently the discriminant error splits into a term bounded by $C_E\sqrt{\mathcal D}\sqrt\varepsilon$ and one bounded by $C_E\varepsilon$. For $y\ge0$ this type of split satisfies
+\[
+ |\sqrt{\max(0,y+e_1+e_2)}-\sqrt y|\le (A+\sqrt B)\sqrt\varepsilon
+\]
+when $|e_1|\le A\sqrt y\sqrt\varepsilon$, $|e_2|\le B\varepsilon$ (if $y>0$, rationalize the first difference, then use the square-root modulus for the second; when $y=0$, $e_1=0$). The spectral floor $E^{-2}$ makes the final logarithm uniformly Lipschitz. This establishes the claimed global modulus; a physical minimum-residual estimator or Hölder extension and the coordinate Bernoulli variance bound give the upper risk.
+
+For sharp local behavior choose $1<a<E/4$, $r=a-a^{-1}$, and compare $A=B=aI$, $C_0=\operatorname{diag}(r,0)$ with $C_t=\operatorname{diag}(r,-t)$ for $0<t\le(a-1)/2$. Both are physical: their two ordinary squared symplectic roots are $(a-r)(a+t)$ and $(a+r)(a-t)$, each at least one. The PPT squared root is $(a-r)(a-t)=1-t/a$, giving $\EN(V_t)\ge t/(2a)$ and $\EN(V_0)=0$. Marginals are unchanged; each passive contrast changes by exactly $t^2[(a+l)(a+(D_k)_{11})-r^2]$ using one-based indices. Every baseline joint binary cell is strictly positive: each marginal is strictly below one; $p_{00}\ge p_A p_B$ by the block determinant inequality; the two conditional zero-event probabilities are strictly below one since their first conditional variance exceeds $a-r=1/a$ and their second variance is $a$ (use $r^2/(a+l)<r$ and $(aI+D_k)^{-1}_{11}\le1/a$). Thus for the finite menu the one-shot chi-square divergence is $O_E(t^4)$ uniformly. The finite-history affinity argument gives a lower risk of order $N^{-1/4}$ by choosing $t$ proportional to $N^{-1/4}$, even within each fixed neighborhood of the rank-one PPT boundary. This is a local minimax statement, not a claim about estimating a perfectly known fixed state. The nine-setting protocol recovers signed $\det C$ Lipschitzly and achieves the faster pointwise rate where the discriminant is nonzero, including this boundary.
+\end{proof}
+
+\paragraph{Exact worked example.} Take $A=B=(3/2)I$ and $C=\operatorname{diag}(1,-1)$, so the source has trace $6$ and ordinary squared symplectic roots $5/4$. From the six measured settings, first convert probabilities to determinant data using the known amplitudes. The two Alice determinants are $25/4$ and $49/4$; the Bob determinants are $25/4,2009/260,2009/260$. The inferred contrasts are
+\[
+\begin{array}{c|ccc}
+ & D_0 & D_1 & D_2\\\hline
+l=1 & 23/2 & 363/26 & 363/26\\
+l=2 & 33/2 & 2593/130 & 2593/130
+\end{array}
+\]
+Their differences are $5,389/65,389/65$, giving $M=I$ from the pairing formula. The corrected second differences give $N=(3/2)I$. Thus the protocol learns $|\det C|=1$, $\det A=\det B=9/4$ and $\det V=25/16$, without learning the sign of $\det C$. The sign-free invariant is $D=13/2$, the squared smaller root is $1/4$ and the recovered log-negativity is $\log 2$. This is an exact mathematical example, not simulated counts.
+
+\section{Complete counting without squeezing can fail}
+\label{sec:pnr}
+\begin{theorem}[Mode-resolved joint number-count obstruction]\label{thm:pnr}
+For every $E>4$, two strictly physical centered two-mode Gaussian states of trace at most $E$ can have identical joint photon-number distributions for both modes without local squeezing, while one is strictly PPT and the other non-PPT. In particular, access to all orders of number moments, or arbitrary known independent accounting/detection noise applied to these counts, does not generally replace the squeezing resource.
+\end{theorem}
+\begin{proof}
+For $0<s\le1/4$ choose $a=(1+s^2)(1+s)$, $b=(1+s^2)/(1+s)$, $x=3s^4/4$, $t=4x^2/(a-b)^2$; $0<t<x$. Both witnesses have $A=B=\operatorname{diag}(a,b)$, with respective cross blocks
+\[
+ C_0=\sqrt{x}\begin{pmatrix}1&1\\1&1\end{pmatrix},\qquad
+ C_1=\begin{pmatrix}\sqrt{x+t}&\sqrt{x-t}\\\sqrt{x-t}&-\sqrt{x+t}\end{pmatrix}.
+\]
+Expanding the shifted determinant shows, for all real $l,m$, that $\det(V_0+lI\oplus mI)=\det(V_1+lI\oplus mI)$: the difference in the quadratic cross terms is $(a-b)^2t$ and the determinant-square difference is $4x^2$. These cancel exactly. The physical and PPT sign assertions follow by the leading principal minors of $V+i\Omega$ and its partial transpose: the first three are strictly positive (the second is $ab-1$, the third at least $a(ab-1)-2x(a+b)>0$). The determinant of the first covariance's ordinary and partial-transpose uncertainty is $(ab)^2-(a+b)^2x-2ab+1>0$; for the second ordinary determinant it increases by $4x$, and for partial transpose it decreases by $4x$, becoming negative. With $ab=(1+s^2)^2$, these comparisons are strict for $0<s\le1/4$ by the explicit polynomial inequalities in the accompanying proof. Also $\tr V=2(a+b)\le4+8s^2$; choose $s$ small enough for any $E>4$.
+
+For $0<z,w<1$, $z^{\hat n}$ is a positive scalar multiple of the normalized thermal Gaussian state with covariance $(1+z)/(1-z)I$ (and likewise for $w$). The centered Gaussian overlap formula therefore expresses the joint count generating function
+$\mathbb E[z^{n_A}w^{n_B}]$ as
+\[
+ \frac{4}{(1-z)(1-w)\sqrt{\det(V+\frac{1+z}{1-z}I\oplus\frac{1+w}{1-w}I)}} .
+\]
+Equality of shifted determinants implies equality of the generating functions on the open bidisk's positive real rectangle, and uniqueness of the power series gives equality of all joint probabilities. The Gaussian overlap and Fock-space dictionary are external here; the determinant equality and strict physical/PPT signs are machine-checked. The conclusion concerns unresolved local quadrature orientation, not the thermal-marginal special case of \cite{Gondret}.
+\end{proof}

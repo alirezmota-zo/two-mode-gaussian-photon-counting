@@ -1,0 +1,21 @@
+{
+  "status": "ALL PASS",
+  "run": "independent full portable replay of the exact packaged 211 sources",
+  "complete_at_AEDT": "2026-12-24 03:33",
+  "compile_count": 211,
+  "native_replay_count": 211,
+  "axiom_query_count": 538,
+  "standard_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "nonstandard_axioms": [],
+  "compile_elapsed_seconds": 955.0,
+  "source_manifest_sha256": "825e60ce16cbcc2b08fe0d5ea6e1126866b4daa4387ac3d9b31348a496480de4",
+  "script_sha256": "01ed8f70df1099060c8938c517217724045b9251ed8865a779689eb7fa7399fe",
+  "log_sha256": "818820d62ffd054523ef1cb9cce8fbd63fb5a1fec8d05873fb36c71bdb35cca4",
+  "lean_version": "Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+  "mathlib_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+  "scope": "Existing pinned mathlib; independent clean output; no new dependencies. Proof limitations unchanged."
+}
