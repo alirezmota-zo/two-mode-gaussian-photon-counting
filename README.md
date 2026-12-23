@@ -10,6 +10,8 @@ The paper gives exact local measurement identifiability and impossibility result
 - [Verification scope](verification/Verification-Scope.md) and [full replay receipt](verification/full-replay/receipt.json)
 - [Numerical reproducibility](numerical/README.md)
 
+[Academic landing page and searchable PDF](https://alirezmota-zo.github.io/two-mode-gaussian-photon-counting/)
+
 ## Reproducibility archive
 
 The complete exact 1,126-file release (including the Lean sources, raw verification logs and synthetic records) is attached to [v1.0.0](https://github.com/alirezmota-zo/two-mode-gaussian-photon-counting/releases/tag/v1.0.0). Download and extract the ZIP before running the command below. The PDF and core source files are also browsable here.
