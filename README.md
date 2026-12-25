@@ -2,7 +2,7 @@
 
 **Identifiability, minimal resources and sharp adaptive rates**
 
-Ali Reza Motavalli, independent researcher. Unrefereed preprint, version 1.0.0.
+Ali Reza Motavalli, independent researcher. Unrefereed preprint, 24 December 2026.
 
 The paper gives exact local measurement identifiability and impossibility results for centered two-mode Gaussian states, a six-setting single-squeezer protocol, a calibrated adaptive minimax phase boundary, and sharp parity-quotient covariance rates. It distinguishes analytic proof, Lean covariance/probability verification, and synthetic numerical validation.
 
@@ -14,7 +14,7 @@ The paper gives exact local measurement identifiability and impossibility result
 
 ## Reproducibility archive
 
-The complete exact 1,126-file release (including the Lean sources, raw verification logs and synthetic records) is attached to [v1.0.0](https://github.com/alirezmota-zo/two-mode-gaussian-photon-counting/releases/tag/v1.0.0). Download and extract the ZIP before running the command below. The PDF and core source files are also browsable here.
+The complete exact 1,126-file release (including the Lean sources, raw verification logs and synthetic records) is attached to the [archived release](https://github.com/alirezmota-zo/two-mode-gaussian-photon-counting/releases/tag/v1.0.0). Download and extract the ZIP before running the command below. The PDF and core source files are also browsable here.
 
 ## Verification
 Lean 4.34.1, mathlib commit `d13f23b723b8a846827a245b89c10fc7d3f11612`. With pinned Lean binaries on PATH and pinned existing mathlib and dependency build-library directories on LEAN_PATH (no project libraries), run from the extracted archive root:

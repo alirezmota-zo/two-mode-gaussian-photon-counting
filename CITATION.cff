@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-message: "If you refer to this unrefereed preprint, please cite the version used."
+message: "If you refer to this unrefereed preprint, please cite the dated preprint used."
 title: "What local photon counting reveals about two-mode Gaussian entanglement: Identifiability, minimal resources and sharp adaptive rates"
 authors:
   - family-names: Motavalli
     given-names: Ali Reza
-version: 1.0.0
+date-released: 2026-12-24
 type: article
 repository-code: "https://github.com/alirezmota-zo/two-mode-gaussian-photon-counting"
 license: CC-BY-4.0
