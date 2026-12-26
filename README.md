@@ -1,5 +1,7 @@
 # What local photon counting reveals about two-mode Gaussian entanglement
 
+**Lean supplement of 27 December 2026.** [Thermal probes and equal joint count laws](formal/2026-12-27/README.md) gives the exact assumptions, conclusions and replay instructions. The manuscript and its archived proof files are unchanged.
+
 **Identifiability, minimal resources and sharp adaptive rates**
 
 Ali Reza Motavalli, independent researcher. Unrefereed preprint, 24 December 2026. Revised 26 December 2026.
