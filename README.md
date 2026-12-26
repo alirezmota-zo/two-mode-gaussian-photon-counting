@@ -2,7 +2,7 @@
 
 **Identifiability, minimal resources and sharp adaptive rates**
 
-Ali Reza Motavalli, independent researcher. Unrefereed preprint, 24 December 2026.
+Ali Reza Motavalli, independent researcher. Unrefereed preprint, 24 December 2026. Revised 26 December 2026.
 
 The paper gives exact local measurement identifiability and impossibility results for centered two-mode Gaussian states, a six-setting single-squeezer protocol, a calibrated adaptive minimax phase boundary, and sharp parity-quotient covariance rates. It distinguishes analytic proof, Lean covariance/probability verification, and synthetic numerical validation.
 
@@ -14,7 +14,7 @@ The paper gives exact local measurement identifiability and impossibility result
 
 ## Reproducibility archive
 
-The complete exact 1,126-file release (including the Lean sources, raw verification logs and synthetic records) is attached to the [archived release](https://github.com/alirezmota-zo/two-mode-gaussian-photon-counting/releases/tag/v1.0.0). Download and extract the ZIP before running the command below. The PDF and core source files are also browsable here.
+Extract the [revision archive](Two-Mode-Gaussian-reproducibility.zip) before running the command below. Its Lean sources, logs and synthetic records come from the [original public release](https://github.com/alirezmota-zo/two-mode-gaussian-photon-counting/releases/tag/v1.0.0). The revision includes the updated PDF and typesetting sources.
 
 ## Verification
 Lean 4.34.1, mathlib commit `d13f23b723b8a846827a245b89c10fc7d3f11612`. With pinned Lean binaries on PATH and pinned existing mathlib and dependency build-library directories on LEAN_PATH (no project libraries), run from the extracted archive root:
@@ -23,7 +23,15 @@ Lean 4.34.1, mathlib commit `d13f23b723b8a846827a245b89c10fc7d3f11612`. With pin
 python3 verification/replay_manifest_private.py --source lean --manifest verification/manifest.json --output fresh-replay --jobs 8
 ```
 
-The independent full replay completed 211 source compilations and native kernel replays, with 538 matched standard-axiom queries. See the raw logs, including a nonfatal compiler diagnostic disclosed in the scope document. The complete Fock-space/Born/PPT dictionary and specified analytic compositions are not formalized. Targeted literature search is not proof of priority. No human peer review or physical laboratory experiment is claimed.
+The original full replay recorded 211 source compilations and native kernel replays, with 538 matched standard-axiom queries. See the raw logs, including a nonfatal compiler diagnostic disclosed in the scope document. The complete Fock-space/Born/PPT dictionary and specified analytic compositions are not formalized. No human peer review or physical laboratory experiment is claimed.
 
 ## Contributions and AI use
-Ali Reza Motavalli directed the research scope. OpenAI ChatGPT contributed to mathematical development, formalization, computations, literature review and drafting; Google Gemini contributed mathematical reasoning and critique.
+The author contributed to problem selection, critical interrogation of intermediate arguments, and the direction of solution strategies.
+
+OpenAI ChatGPT contributed to mathematical development, formalization, computations, literature review and drafting. In the original study, Google Gemini contributed mathematical reasoning and critique.
+
+## Revision of 26 December 2026
+
+[Banchi and Andersen, Appendix C](https://arxiv.org/pdf/2612.27128#page=10) give inequivalent mixed Gaussian states with the same complete joint count law. The two-mode construction here also separates strict PPT from NPT for each trace cap E > 4. The two-probe obstruction uses one common detector scale. The six-pair recovery protocol changes detector efficiency at one site.
+
+The theorem statements and Lean sources are unchanged. The accompanying receipts document the original checks. The editorial revision was prepared with OpenAI Codex.
