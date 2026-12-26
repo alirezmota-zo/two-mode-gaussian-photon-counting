@@ -37,3 +37,7 @@ OpenAI ChatGPT contributed to mathematical development, formalization, computati
 [Banchi and Andersen, Appendix C](https://arxiv.org/pdf/2612.27128#page=10) give inequivalent mixed Gaussian states with the same complete joint count law. The two-mode construction here also separates strict PPT from NPT for each trace cap E > 4. The two-probe obstruction uses one common detector scale. The six-pair recovery protocol changes detector efficiency at one site.
 
 The theorem statements and Lean sources are unchanged. The accompanying receipts document the original checks. The editorial revision was prepared with OpenAI Codex.
+
+---
+
+[Voluntary gifts](https://alirezmota-zo.github.io/donate)
